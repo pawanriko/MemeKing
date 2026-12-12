@@ -32,6 +32,7 @@ class Client {
     this.url = `${BASE.replace(/^http/, "ws")}/api/rooms/${code}/ws?playerId=${playerId}`;
     this.state = null;
     this.errors = [];
+    this.reactions = [];
     this.waiters = [];
   }
   connect() {
@@ -45,6 +46,7 @@ class Client {
         try { msg = JSON.parse(ev.data); } catch { return; }
         if (msg.type === "state") this.state = msg.state;
         if (msg.type === "error") this.errors.push(msg.message);
+        if (msg.type === "reaction") this.reactions.push(msg);
         this.waiters = this.waiters.filter((w) => !w());
       };
     });
@@ -97,6 +99,16 @@ async function main() {
     for (const c of clients) await c.waitFor((s) => s.state?.phase === "caption", "caption phase");
     assert(aarav.state.prompt?.text, `caption phase prompt: "${aarav.state.prompt.text}"`);
     assert(aarav.state.phaseEndsAt > Date.now(), "server set caption deadline");
+
+    // Reactions: allow-listed emoji broadcasts to others (not sender),
+    // non-allow-listed emoji is dropped by the server.
+    priyaC.send({ type: "reaction", emoji: "😂" });
+    await aarav.waitFor((c) => c.reactions.some((r) => r.emoji === "😂"), "reaction broadcast");
+    assert(aarav.reactions[0].fromName === "Priya", "reaction broadcast carries sender name");
+    assert(priyaC.reactions.length === 0, "sender does not receive own reaction");
+    priyaC.send({ type: "reaction", emoji: "💩" });
+    await new Promise((r) => setTimeout(r, 700));
+    assert(aarav.reactions.length === 1, "non-allow-listed emoji was dropped by server");
 
     // Profanity must be rejected by the server (strict mode default on).
     priyaC.send({ type: "submitCaption", text: "ye fuck wala caption" });
