@@ -1,6 +1,6 @@
 // Original SVG-drawn meme artwork (college / hostel / exam / cricket / family).
-// No movie stills or copyrighted images. Phase 1 ships these 4 scenes;
-// the remaining templates arrive later as WebP on R2 behind the same
+// No movie stills or copyrighted images. 8 distinct scenes ship in Phase 1;
+// the full template set can later be exported to WebP on R2 behind the same
 // templateId switch (see src/prompts.ts).
 
 const INK = "#141414";
@@ -113,6 +113,104 @@ function FamilyArt() {
   );
 }
 
+function LibraryArt() {
+  return (
+    <svg viewBox="0 0 400 300" role="img" aria-label="Library illustration">
+      <rect width="400" height="300" fill="#FFE8A3" />
+      <rect x="30" y="52" width="340" height="14" rx="6" fill="#6D28D9" stroke={INK} strokeWidth="5" />
+      <rect x="42" y="14" width="22" height="38" rx="4" fill="#FF4D8D" stroke={INK} strokeWidth="4" />
+      <rect x="70" y="20" width="20" height="32" rx="4" fill="#FFD60A" stroke={INK} strokeWidth="4" />
+      <rect x="96" y="12" width="24" height="40" rx="4" fill="#fff" stroke={INK} strokeWidth="4" />
+      <rect x="150" y="18" width="20" height="34" rx="4" fill="#7DD3FC" stroke={INK} strokeWidth="4" />
+      <rect x="200" y="14" width="22" height="38" rx="4" fill="#FF4D8D" stroke={INK} strokeWidth="4" />
+      <rect x="240" y="22" width="20" height="30" rx="4" fill="#FFD60A" stroke={INK} strokeWidth="4" />
+      <rect x="300" y="16" width="24" height="36" rx="4" fill="#6D28D9" stroke={INK} strokeWidth="4" />
+      <rect x="30" y="140" width="340" height="14" rx="6" fill="#6D28D9" stroke={INK} strokeWidth="5" />
+      <rect x="56" y="106" width="20" height="34" rx="4" fill="#FFD60A" stroke={INK} strokeWidth="4" />
+      <rect x="88" y="112" width="22" height="28" rx="4" fill="#fff" stroke={INK} strokeWidth="4" />
+      <rect x="160" y="108" width="20" height="32" rx="4" fill="#FF4D8D" stroke={INK} strokeWidth="4" />
+      <rect x="250" y="104" width="24" height="36" rx="4" fill="#7DD3FC" stroke={INK} strokeWidth="4" />
+      <rect x="316" y="110" width="20" height="30" rx="4" fill="#FFD60A" stroke={INK} strokeWidth="4" />
+      <circle cx="200" cy="196" r="27" fill="#FFD9B3" stroke={INK} strokeWidth="5" />
+      <path d="M173 190 Q200 166 227 190" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" />
+      <path d="M184 200 Q200 206 216 200" fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" />
+      <path d="M150 226 Q200 208 250 226 L242 262 Q200 246 158 262 Z" fill="#fff" stroke={INK} strokeWidth="5" />
+      <path d="M200 218 L200 252" stroke={INK} strokeWidth="4" />
+      <rect x="110" y="262" width="180" height="16" rx="8" fill="#FF4D8D" stroke={INK} strokeWidth="5" />
+    </svg>
+  );
+}
+
+function CanteenArt() {
+  return (
+    <svg viewBox="0 0 400 300" role="img" aria-label="Canteen illustration">
+      <rect width="400" height="300" fill="#FFF3C4" />
+      <circle cx="86" cy="104" r="30" fill="#FFD9B3" stroke={INK} strokeWidth="5" />
+      <path d="M58 98 Q86 70 114 98" fill="none" stroke={INK} strokeWidth="9" strokeLinecap="round" />
+      <path d="M62 140 L110 140 L122 200 L50 200Z" fill="#6D28D9" stroke={INK} strokeWidth="5" />
+      <circle cx="314" cy="104" r="30" fill="#FFD9B3" stroke={INK} strokeWidth="5" />
+      <path d="M286 98 Q314 70 342 98" fill="none" stroke={INK} strokeWidth="9" strokeLinecap="round" />
+      <path d="M290 140 L338 140 L350 200 L278 200Z" fill="#FF4D8D" stroke={INK} strokeWidth="5" />
+      <path d="M176 108 Q186 92 176 76 M200 108 Q210 92 200 76 M224 108 Q234 92 224 76" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" />
+      <ellipse cx="200" cy="196" rx="74" ry="20" fill="#fff" stroke={INK} strokeWidth="5" />
+      <circle cx="172" cy="188" r="17" fill="#FFD60A" stroke={INK} strokeWidth="4" />
+      <circle cx="208" cy="184" r="15" fill="#FF4D8D" stroke={INK} strokeWidth="4" />
+      <circle cx="236" cy="190" r="13" fill="#6D28D9" stroke={INK} strokeWidth="4" />
+      <rect x="66" y="222" width="268" height="20" rx="9" fill="#FFD60A" stroke={INK} strokeWidth="6" />
+      <rect x="92" y="242" width="14" height="30" fill={INK} />
+      <rect x="294" y="242" width="14" height="30" fill={INK} />
+      <rect x="268" y="176" width="24" height="38" rx="6" fill="#fff" stroke={INK} strokeWidth="4" />
+      <rect x="108" y="176" width="24" height="38" rx="6" fill="#FF4D8D" stroke={INK} strokeWidth="4" />
+    </svg>
+  );
+}
+
+function BusArt() {
+  return (
+    <svg viewBox="0 0 400 300" role="img" aria-label="College bus illustration">
+      <rect width="400" height="300" fill="#FFE8A3" />
+      <path d="M18 118 L58 118 M26 142 L62 142 M18 166 L58 166" stroke={INK} strokeWidth="6" strokeLinecap="round" />
+      <rect x="70" y="58" width="270" height="176" rx="26" fill="#FFD60A" stroke={INK} strokeWidth="6" />
+      <rect x="92" y="102" width="226" height="64" rx="14" fill="#BFE8FF" stroke={INK} strokeWidth="5" />
+      <path d="M205 102 L205 166" stroke={INK} strokeWidth="5" />
+      <circle cx="130" cy="132" r="14" fill="#FFD9B3" stroke={INK} strokeWidth="4" />
+      <circle cx="170" cy="132" r="14" fill="#FFD9B3" stroke={INK} strokeWidth="4" />
+      <circle cx="250" cy="132" r="14" fill="#FFD9B3" stroke={INK} strokeWidth="4" />
+      <circle cx="292" cy="132" r="14" fill="#FFD9B3" stroke={INK} strokeWidth="4" />
+      <rect x="150" y="70" width="110" height="24" rx="8" fill="#6D28D9" stroke={INK} strokeWidth="4" />
+      <circle cx="104" cy="196" r="11" fill="#fff" stroke={INK} strokeWidth="4" />
+      <circle cx="306" cy="196" r="11" fill="#fff" stroke={INK} strokeWidth="4" />
+      <rect x="92" y="188" width="226" height="18" rx="8" fill="#FF4D8D" stroke={INK} strokeWidth="4" />
+      <circle cx="118" cy="242" r="22" fill={INK} />
+      <circle cx="296" cy="242" r="22" fill={INK} />
+      <circle cx="118" cy="242" r="9" fill="#fff" />
+      <circle cx="296" cy="242" r="9" fill="#fff" />
+      <rect x="30" y="262" width="340" height="10" rx="5" fill={INK} />
+    </svg>
+  );
+}
+
+function StadiumArt() {
+  return (
+    <svg viewBox="0 0 400 300" role="img" aria-label="Stadium trophy illustration">
+      <rect width="400" height="300" fill="#6D28D9" />
+      <rect x="34" y="36" width="10" height="150" fill={INK} />
+      <rect x="16" y="24" width="46" height="18" rx="6" fill="#FFD60A" stroke={INK} strokeWidth="4" />
+      <path d="M39 42 L120 190 L210 190 Z" fill="#fff" opacity="0.28" />
+      <rect x="356" y="36" width="10" height="150" fill={INK} />
+      <rect x="338" y="24" width="46" height="18" rx="6" fill="#FFD60A" stroke={INK} strokeWidth="4" />
+      <path d="M361 42 L190 190 L280 190 Z" fill="#fff" opacity="0.28" />
+      <rect x="0" y="196" width="400" height="104" fill="#4ADE80" stroke={INK} strokeWidth="5" />
+      <path d="M170 96 L230 96 L224 150 L176 150Z" fill="#FFD60A" stroke={INK} strokeWidth="6" />
+      <path d="M170 106 Q138 112 144 134 Q148 150 174 148" fill="none" stroke={INK} strokeWidth="6" />
+      <path d="M230 106 Q262 112 256 134 Q252 150 226 148" fill="none" stroke={INK} strokeWidth="6" />
+      <rect x="188" y="150" width="24" height="18" fill="#FFD60A" stroke={INK} strokeWidth="5" />
+      <rect x="168" y="168" width="64" height="16" rx="6" fill="#FF4D8D" stroke={INK} strokeWidth="5" />
+      <circle cx="200" cy="122" r="9" fill="#fff" stroke={INK} strokeWidth="4" />
+    </svg>
+  );
+}
+
 export function TemplateArt({ templateId }: { templateId: string }) {
   switch (templateId) {
     case "hostel":
@@ -121,6 +219,14 @@ export function TemplateArt({ templateId }: { templateId: string }) {
       return <CricketArt />;
     case "family":
       return <FamilyArt />;
+    case "library":
+      return <LibraryArt />;
+    case "canteen":
+      return <CanteenArt />;
+    case "bus":
+      return <BusArt />;
+    case "stadium":
+      return <StadiumArt />;
     case "exam":
     default:
       return <ExamArt />;
