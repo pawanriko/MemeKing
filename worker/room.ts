@@ -56,6 +56,7 @@ interface CreateBody {
 interface RoomEnv {}
 
 const HOSTSCREEN_ID = "hostscreen";
+export const ALLOWED_REACTIONS = ["😂", "🔥", "👑", "💀"];
 const MAX_PLAYERS = 8;
 
 function json(body: unknown, status = 200): Response {
@@ -209,6 +210,18 @@ export class Room extends DurableObject {
         const att = ws.deserializeAttachment() as { playerId?: string } | null;
         const snap = this.snapshotFor(att?.playerId ?? null);
         if (snap) ws.send(JSON.stringify({ type: "state", state: snap }));
+      } catch {
+        /* socket closing */
+      }
+    }
+  }
+
+  private broadcastReaction(emoji: string, fromName: string, excludeId: string): void {
+    const payload = JSON.stringify({ type: "reaction", emoji, fromName });
+    for (const ws of this.ctx.getWebSockets()) {
+      try {
+        const att = ws.deserializeAttachment() as { playerId?: string } | null;
+        if (att?.playerId !== excludeId) ws.send(payload);
       } catch {
         /* socket closing */
       }
@@ -384,6 +397,16 @@ export class Room extends DurableObject {
         s.standings = null;
         s.phaseEndsAt = null;
         break;
+      }
+      case "reaction": {
+        // Ephemeral only: never persisted, never in snapshots. The sender
+        // renders its own float locally; everyone else gets the broadcast.
+        if (s.phase !== "caption" && s.phase !== "reveal" && s.phase !== "vote") return;
+        if (!ALLOWED_REACTIONS.includes(action.emoji)) return;
+        const sender = s.players.find((p) => p.id === actorId);
+        const fromName = sender?.name ?? "Host Screen";
+        this.broadcastReaction(action.emoji, fromName, actorId);
+        return;
       }
       case "setMode": {
         if (s.phase !== "lobby") return fail("Mode sirf lobby me badalta hai");
