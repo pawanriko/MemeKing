@@ -14,11 +14,13 @@
     "test:ws": "node scripts/ws-test.mjs"
   },
   "dependencies": {
+    "qrcode": "^1.5.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20250101.0",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "typescript": "^5.7.0",
