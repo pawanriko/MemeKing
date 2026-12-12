@@ -38,7 +38,7 @@ A phone-first meme caption party game. React 19 + TypeScript + Vite frontend, Cl
 - **Frontend (Vercel production):** https://memeking-olive.vercel.app
 - **Backend (Cloudflare Worker + Durable Objects):** https://memeking.almond-shoemaker.workers.dev (`/api/health` check)
 
-Frontend aur backend alag origins par hain: Vercel static Vite build serve karta hai, `VITE_API_BASE` env var usko Cloudflare Worker par point karta hai (CORS + WebSocket cross-origin kaam karte hain, live test se verified). Redeploy: backend `npm run build && npx wrangler deploy`, frontend `npx vercel deploy --prod` (project linked hai).
+Frontend aur backend alag origins par hain: Vercel static Vite build serve karta hai, `VITE_API_BASE` env var usko Cloudflare Worker par point karta hai (CORS + WebSocket cross-origin kaam karte hain, live test se verified). Redeploy: backend `npm run build && npx wrangler deploy` (manual), frontend `npx vercel deploy --prod` — ya bas GitHub par push karo, Vercel git integration connected hai isliye frontend auto-deploy ho jata hai.
 
 ## How it fits together
 
