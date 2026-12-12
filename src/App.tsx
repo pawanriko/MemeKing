@@ -387,7 +387,8 @@ function RoomApp({ session, onLeave }: { session: StoredSession; onLeave: () => 
   useEffect(() => {
     const phase = state?.phase;
     if (!phase || prevPhaseRef.current === phase) return;
-    const first = prevPhaseRef.current === null;
+    const prev = prevPhaseRef.current;
+    const first = prev === null;
     prevPhaseRef.current = phase;
     if (first) { playSound("join"); return; }
     if (phase === "caption") playSound("roundStart");
