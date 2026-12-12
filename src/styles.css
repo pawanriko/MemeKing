@@ -460,3 +460,36 @@ svg.tmpl{aspect-ratio:4/3}
 .form-card h3{font-family:var(--font-head);margin:0 0 8px;font-size:21px}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media (max-width:700px){.two-col{grid-template-columns:1fr}}
+
+/* ---------- funky tab/phase transitions + podium confetti ---------- */
+.phase-enter{animation:phaseIn .5s cubic-bezier(.34,1.56,.64,1) both;will-change:transform,opacity}
+@keyframes phaseIn{
+  0%{opacity:0;transform:translateY(28px) scale(.96) rotate(-1.4deg)}
+  60%{opacity:1;transform:translateY(-5px) scale(1.012) rotate(.6deg)}
+  100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}
+}
+.host-panel.active{animation:hostIn .55s cubic-bezier(.34,1.4,.64,1) both}
+@keyframes hostIn{
+  0%{opacity:0;transform:translateX(44px) scale(.97) rotate(.8deg)}
+  60%{opacity:1;transform:translateX(-6px) scale(1.008) rotate(-.3deg)}
+  100%{opacity:1;transform:none}
+}
+.host-panel{position:relative}
+.phone-frame{position:relative}
+.confetti-piece{
+  position:absolute;top:118px;width:10px;height:16px;border:2px solid var(--ink);border-radius:3px;
+  pointer-events:none;z-index:5;opacity:0;
+  animation:confettiFall var(--dur,1.3s) cubic-bezier(.2,.7,.4,1) var(--dl,0s) both;
+  will-change:transform,opacity;
+}
+.host-panel .confetti-piece{top:6px}
+@keyframes confettiFall{
+  0%{opacity:1;transform:translateY(-12px) rotate(0)}
+  85%{opacity:1}
+  100%{opacity:0;transform:translateY(250px) rotate(560deg)}
+}
+.sound-toggle{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){
+  .phase-enter,.host-panel.active{animation:none!important}
+  .confetti-piece{display:none!important}
+}
