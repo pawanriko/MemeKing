@@ -33,6 +33,13 @@ A phone-first meme caption party game. React 19 + TypeScript + Vite frontend, Cl
 
 > Name note: "MemeKing" is close to an existing "Hilarious Meme King" puzzle game — clash risk accepted; store listing subtitle is **"caption battle with friends"**.
 
+## Live
+
+- **Frontend (Vercel production):** https://memeking-olive.vercel.app
+- **Backend (Cloudflare Worker + Durable Objects):** https://memeking.almond-shoemaker.workers.dev (`/api/health` check)
+
+Frontend aur backend alag origins par hain: Vercel static Vite build serve karta hai, `VITE_API_BASE` env var usko Cloudflare Worker par point karta hai (CORS + WebSocket cross-origin kaam karte hain, live test se verified). Redeploy: backend `npm run build && npx wrangler deploy`, frontend `npx vercel deploy --prod` (project linked hai).
+
 ## How it fits together
 
 ```
@@ -145,5 +152,5 @@ Open `prototype/index.html` in a browser (no build step). The top demo bar jumps
 - **Phase 1 — done locally:** React frontend + Workers/Durable Objects MVP (rooms, realtime phases, Classic + Dictator, host screen, server reactions, real QR join, winner share image), funky phase animations + synthesized sound effects, typecheck/build pass, `test:ws` full-round + dictator + reactions pass, 3-tab browser test passed with screenshots.
 - **PWA — done:** manifest, icons, service worker (production build installable).
 - **Android — scaffold done:** Capacitor config + generated `android/` project, `cap sync`/`doctor` pass. APK compile pending Android SDK install on the dev machine (see Run locally).
-- **Deploy — pending account:** `npm run worker:deploy` needs a Cloudflare login (browser OAuth, no secrets in chat/repo).
+- **Deploy — live:** backend Cloudflare par (claimed permanent account, `memeking.almond-shoemaker.workers.dev`), frontend Vercel production par (`memeking-olive.vercel.app`, project `memeking`). Live end-to-end browser test (create/join/host/caption/vote/podium) cross-origin pass hai.
 - **Later:** Android SDK se APK build + sideload, templates ko WebP export karke R2 par, Daily Meme DLE, bots practice mode.
