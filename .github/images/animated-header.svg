@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="MemeKing animated banner">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF3C4"/>
+      <stop offset="0.55" stop-color="#FFE8A3"/>
+      <stop offset="1" stop-color="#FFD60A"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="320" fill="url(#bg)"/>
+  <circle cx="210" cy="72" r="92" fill="#6D28D9" opacity="0.16">
+    <animate attributeName="cx" values="190;258;190" dur="9s" repeatCount="indefinite"/>
+    <animate attributeName="cy" values="72;96;72" dur="7s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="1030" cy="252" r="112" fill="#FF4D8D" opacity="0.22">
+    <animate attributeName="cy" values="262;196;262" dur="8s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="1090" cy="58" r="56" fill="#FFFFFF" opacity="0.45">
+    <animate attributeName="cx" values="1090;1042;1090" dur="6s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- bouncing crown -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -16;0 0" dur="2.4s" repeatCount="indefinite"/>
+    <g transform="translate(64,84) scale(3.4)">
+      <path d="M4 30 L8 10 L18 20 L24 6 L30 20 L40 10 L44 30Z" fill="#FFD60A" stroke="#141414" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="4" y="28" width="40" height="6" rx="3" fill="#FF4D8D" stroke="#141414" stroke-width="3"/>
+    </g>
+  </g>
+
+  <!-- floating meme cards -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -12;0 0" dur="3.6s" repeatCount="indefinite"/>
+    <g transform="translate(952,58) rotate(7)">
+      <rect width="128" height="88" rx="14" fill="#FFFFFF" stroke="#141414" stroke-width="5"/>
+      <circle cx="34" cy="34" r="12" fill="#FFD9B3" stroke="#141414" stroke-width="4"/>
+      <rect x="18" y="56" width="92" height="10" rx="5" fill="#141414"/>
+      <rect x="18" y="72" width="64" height="10" rx="5" fill="#6D28D9"/>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 10;0 0" dur="4.4s" begin="0.8s" repeatCount="indefinite"/>
+    <g transform="translate(1012,168) rotate(-6)">
+      <rect width="112" height="76" rx="12" fill="#FFFFFF" stroke="#141414" stroke-width="5"/>
+      <rect x="16" y="16" width="80" height="12" rx="6" fill="#141414"/>
+      <rect x="16" y="36" width="58" height="12" rx="6" fill="#FF4D8D"/>
+      <circle cx="88" cy="58" r="10" fill="#FFD60A" stroke="#141414" stroke-width="4"/>
+    </g>
+  </g>
+
+  <!-- sparkles -->
+  <g transform="translate(300,66)">
+    <animateTransform attributeName="transform" type="scale" values="1;1.5;1" dur="2s" repeatCount="indefinite"/>
+    <path d="M0 -16 L4.5 -4.5 L16 0 L4.5 4.5 L0 16 L-4.5 4.5 L-16 0 L-4.5 -4.5 Z" fill="#FF4D8D" stroke="#141414" stroke-width="2"/>
+  </g>
+  <g transform="translate(900,246)">
+    <animateTransform attributeName="transform" type="scale" values="1.3;0.8;1.3" dur="2.6s" begin="0.5s" repeatCount="indefinite"/>
+    <path d="M0 -15 L4 -4 L15 0 L4 4 L0 15 L-4 4 L-15 0 L-4 -4 Z" fill="#6D28D9" stroke="#141414" stroke-width="2"/>
+  </g>
+  <g transform="translate(560,64)">
+    <animateTransform attributeName="transform" type="scale" values="0.8;1.3;0.8" dur="3s" begin="1s" repeatCount="indefinite"/>
+    <path d="M0 -12 L3.5 -3.5 L12 0 L3.5 3.5 L0 12 L-3.5 3.5 L-12 0 L-3.5 -3.5 Z" fill="#FFFFFF" stroke="#141414" stroke-width="2"/>
+  </g>
+
+  <text x="318" y="158" font-family="Arial Black, Arial, sans-serif" font-size="94" font-weight="900" fill="#141414">MemeKing</text>
+  <text x="324" y="212" font-family="Arial, sans-serif" font-size="31" font-weight="700" fill="#6D28D9">caption battle with friends</text>
+
+  <path d="M0 288 Q150 258 300 288 T600 288 T900 288 T1200 288 V320 H0 Z" fill="#FF4D8D" opacity="0.35"/>
+  <path d="M0 300 Q150 274 300 300 T600 300 T900 300 T1200 300 V320 H0 Z" fill="#6D28D9"/>
+</svg>
