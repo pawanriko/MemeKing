@@ -11,7 +11,9 @@
     "typecheck": "tsc -b",
     "worker:dev": "wrangler dev",
     "worker:deploy": "wrangler deploy",
-    "test:ws": "node scripts/ws-test.mjs"
+    "test:ws": "node scripts/ws-test.mjs",
+    "cap:sync": "npm run build && cap sync android",
+    "cap:open": "cap open android"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",
