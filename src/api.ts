@@ -79,12 +79,15 @@ export type ConnStatus = "connecting" | "open" | "closed";
 export function useRoomSocket(
   session: StoredSession | null,
   onError: (msg: string) => void,
+  onReaction?: (emoji: string, fromName: string) => void,
 ) {
   const [state, setState] = useState<RoomSnapshot | null>(null);
   const [status, setStatus] = useState<ConnStatus>("closed");
   const wsRef = useRef<WebSocket | null>(null);
   const errorRef = useRef(onError);
   errorRef.current = onError;
+  const reactionRef = useRef(onReaction);
+  reactionRef.current = onReaction;
 
   useEffect(() => {
     if (!session) {
@@ -109,6 +112,7 @@ export function useRoomSocket(
           const msg = JSON.parse(ev.data as string) as ServerMessage;
           if (msg.type === "state") setState(msg.state);
           else if (msg.type === "error") errorRef.current(msg.message);
+          else if (msg.type === "reaction") reactionRef.current?.(msg.emoji, msg.fromName);
         } catch {
           /* ignore malformed frames */
         }
