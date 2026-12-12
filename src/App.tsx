@@ -10,6 +10,7 @@ import {
   type StoredSession,
 } from "./api";
 import { playSound, useSoundEnabled } from "./sound";
+import QRCode from "qrcode";
 import { CrownLogo, TemplateArt } from "./templates";
 import type {
   ClientAction,
@@ -20,6 +21,8 @@ import type {
 /* ---------------- helpers ---------------- */
 
 const AVATARS = ["a1", "a2", "a3", "a4", "a5"];
+const REACTIONS = ["😂", "🔥", "👑", "💀"];
+interface ReactionFloat { id: number; emoji: string; left: number }
 const STARTERS = ["POV:", "Me at 3 AM before…", "Exam tomorrow aur…", "Mom be like:", "Kal pakka…"];
 
 function formatClock(ms: number): string {
@@ -56,34 +59,21 @@ function TimerBar({ endsAt, totalMs, now }: { endsAt: number | null; totalMs: nu
   );
 }
 
-function FakeQR({ seedText }: { seedText: string }) {
-  const rects = useMemo(() => {
-    let h = 2166136261;
-    for (const c of seedText) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
-    const rnd = () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return h / 4294967296; };
-    const N = 21;
-    const cell = 120 / N;
-    const out: React.ReactNode[] = [];
-    const inFinder = (x: number, y: number) => (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      if (inFinder(x, y) || rnd() > 0.52) continue;
-      out.push(<rect key={`${x}-${y}`} x={+(x * cell).toFixed(1)} y={+(y * cell).toFixed(1)} width={cell} height={cell} fill="#141414" />);
-    }
-    const finder = (fx: number, fy: number, key: string) => (
-      <g key={key}>
-        <rect x={fx * cell} y={fy * cell} width={7 * cell} height={7 * cell} fill="#141414" />
-        <rect x={(fx + 1) * cell} y={(fy + 1) * cell} width={5 * cell} height={5 * cell} fill="#fff" />
-        <rect x={(fx + 2) * cell} y={(fy + 2) * cell} width={3 * cell} height={3 * cell} fill="#141414" />
-      </g>
-    );
-    return <>{out}{finder(0, 0, "f1")}{finder(N - 7, 0, "f2")}{finder(0, N - 7, "f3")}</>;
+function RoomQR({ seedText }: { seedText: string }) {
+  const [src, setSrc] = useState("");
+  useEffect(() => {
+    let alive = true;
+    QRCode.toDataURL(seedText, {
+      width: 440,
+      margin: 2,
+      color: { dark: "#141414", light: "#ffffff" },
+    })
+      .then((u) => { if (alive) setSrc(u); })
+      .catch(() => { /* placeholder stays */ });
+    return () => { alive = false; };
   }, [seedText]);
-  return (
-    <svg viewBox="0 0 120 120" role="img" aria-label={`QR code for room ${seedText}`}>
-      <rect width="120" height="120" fill="#fff" />
-      {rects}
-    </svg>
-  );
+  if (!src) return <div aria-hidden="true" style={{ width: 92, height: 92, border: "3px solid #141414", borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800 }}>QR…</div>;
+  return <img src={src} alt={`Scan to join room ${seedText}`} />;
 }
 
 function SoundToggle() {
@@ -116,6 +106,26 @@ function Confetti({ count = 26 }: { count?: number }) {
         />
       ))}
     </>
+  );
+}
+
+function ReactionLayer({ floats }: { floats: ReactionFloat[] }) {
+  return (
+    <div className="reaction-layer" aria-hidden="true">
+      {floats.map((f) => (
+        <span key={f.id} className="reaction-float" style={{ left: `${f.left}%` }}>{f.emoji}</span>
+      ))}
+    </div>
+  );
+}
+
+function ReactionsRow({ onReact }: { onReact: (emoji: string) => void }) {
+  return (
+    <div className="reactions" aria-label="Send a reaction">
+      {REACTIONS.map((e) => (
+        <button key={e} type="button" onClick={() => onReact(e)}>{e}</button>
+      ))}
+    </div>
   );
 }
 
@@ -349,7 +359,17 @@ function RoomApp({ session, onLeave }: { session: StoredSession; onLeave: () => 
     if (toastTimer.current) clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToastMsg(""), 2800);
   }, []);
-  const { state, status, send } = useRoomSocket(session, (m) => { playSound("error"); showToast(m); });
+  const [floats, setFloats] = useState<ReactionFloat[]>([]);
+  const addFloat = useCallback((emoji: string) => {
+    const id = Date.now() + Math.random();
+    setFloats((f) => [...f.slice(-14), { id, emoji, left: 12 + Math.random() * 68 }]);
+    setTimeout(() => setFloats((f) => f.filter((x) => x.id !== id)), 2300);
+  }, []);
+  const { state, status, send } = useRoomSocket(
+    session,
+    (m) => { playSound("error"); showToast(m); },
+    (emoji) => addFloat(emoji),
+  );
   const now = useNow(Boolean(state?.phaseEndsAt));
 
   const [draft, setDraft] = useState("");
@@ -402,12 +422,13 @@ function RoomApp({ session, onLeave }: { session: StoredSession; onLeave: () => 
   const totalMs = phaseTotalMs(state);
   const leftMs = state.phaseEndsAt ? Math.max(0, state.phaseEndsAt - now) : 0;
   const judge = state.judgeId ? state.players.find((p) => p.id === state.judgeId) : undefined;
+  const sendReaction = (emoji: string) => { addFloat(emoji); send({ type: "reaction", emoji }); };
   const leftRoom = () => { if (window.confirm("Room chhod dein?")) onLeave(); };
 
   return (
     <>
       {state.you?.role === "hostscreen" ? (
-        <HostScreen state={state} now={now} send={send} onLeave={leftRoom} />
+        <HostScreen state={state} now={now} send={send} onLeave={leftRoom} floats={floats} />
       ) : (
         <main className="app-main">
           <div className={`phone-frame${state.phase === "lobby" ? " wide" : ""}`}>
@@ -417,6 +438,7 @@ function RoomApp({ session, onLeave }: { session: StoredSession; onLeave: () => 
               <SoundToggle />
               <button className="code-link" style={{ marginLeft: "auto" }} onClick={leftRoom}>Leave room</button>
             </div>
+            <ReactionLayer floats={floats} />
 
             <div key={`${state.phase}:${state.round}`} className="phase-enter">
             {state.phase === "lobby" && (
@@ -548,6 +570,9 @@ function RoomApp({ session, onLeave }: { session: StoredSession; onLeave: () => 
                 )}
               </>
             )}
+            {(state.phase === "caption" || state.phase === "reveal" || state.phase === "vote") && (
+              <ReactionsRow onReact={sendReaction} />
+            )}
             </div>
           </div>
         </main>
@@ -585,7 +610,7 @@ function LobbyBody({ state, send, isControl, showToast }: {
         <button className="btn btn-purple" onClick={copyCode}>Copy code</button>
       </div>
       <div className="join-methods">
-        <div className="qr-box"><FakeQR seedText={joinUrl} /><small>Scan to join<br />(camera → browser)</small></div>
+        <div className="qr-box"><RoomQR seedText={joinUrl} /><small>Scan to join<br />(camera → browser)</small></div>
         <div className="join-actions">
           <a className="btn btn-pink btn-block" href={`https://wa.me/?text=${waText}`} target="_blank" rel="noreferrer">Share on WhatsApp</a>
           <p className="hint">Doston ko code bhejo — signup nahi chahiye.</p>
@@ -696,11 +721,12 @@ function PodiumBody({ state, isControl, send, showToast }: {
 
 /* ---------------- Host Screen (TV stage) ---------------- */
 
-function HostScreen({ state, now, send, onLeave }: {
+function HostScreen({ state, now, send, onLeave, floats }: {
   state: RoomSnapshot;
   now: number;
   send: (a: { type: "startGame" | "nextRound" | "skipReveal" | "playAgain" }) => void;
   onLeave: () => void;
+  floats: ReactionFloat[];
 }) {
   const totalMs = phaseTotalMs(state);
   const leftMs = state.phaseEndsAt ? Math.max(0, state.phaseEndsAt - now) : 0;
@@ -710,7 +736,8 @@ function HostScreen({ state, now, send, onLeave }: {
 
   return (
     <main className="app-main">
-      <div className="host-stage">
+      <div className="host-stage" style={{ position: "relative" }}>
+        <ReactionLayer floats={floats} />
         <div className="host-top">
           <div className="host-brand"><CrownLogo width={44} /><span>MemeKing</span><span className="pill pink">LIVE</span></div>
           <div className="host-code">Room <b>{state.code}</b></div>
@@ -751,7 +778,7 @@ function HostScreen({ state, now, send, onLeave }: {
                 </div>
                 <p className="host-note">Host game start karega — ye screen sirf stage hai, khel phones pe hoga.</p>
               </div>
-              <div className="host-qr"><FakeQR seedText={`${location.origin}/?room=${state.code}`} /><b>{location.host}</b><span>code: {state.code}</span></div>
+              <div className="host-qr"><RoomQR seedText={`${location.origin}/?room=${state.code}`} /><b>{location.host}</b><span>code: {state.code}</span></div>
             </div>
           </div>
         )}
