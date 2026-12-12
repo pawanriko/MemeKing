@@ -23,7 +23,7 @@
     <td width="33%" valign="top"><b>📺 Host Screen mode</b><br/><sub>TV/laptop par bada stage, phones controller — sab screens server se live sync.</sub></td>
   </tr>
   <tr>
-    <td valign="top"><b>🎨 Original templates</b><br/><sub>College, hostel, exam, cricket aur family situations par original SVG art — 20 rotating prompts. Koi movie stills nahi.</sub></td>
+    <td valign="top"><b>🎨 Original templates</b><br/><sub>College, hostel, exam, cricket, family situations par 8 original SVG artworks — 20 rotating prompts. Koi movie stills nahi.</sub></td>
     <td valign="top"><b>🔒 Server-authoritative</b><br/><sub>Timer, captions, votes aur scoring Durable Object me decide hote hain. Strict-mode profanity filter client + server dono par.</sub></td>
     <td valign="top"><b>🏆 Podium &amp; share image</b><br/><sub>Winner meme Canvas se PNG ban ke download/share hota hai — WhatsApp ready.</sub></td>
   </tr>
@@ -44,8 +44,8 @@ Cloudflare Worker  ──►  Room Durable Object (one per room code)
                         ├─ timers via DO alarms (server-set phaseEndsAt)
                         ├─ captions, votes, dictator judge rotation, scoring
                         └─ strict-mode profanity check on every caption
-Host Screen tab = same room socket, big-stage rendering. Templates: original SVG (Phase 1);
-full 20-template WebP set arrives later on Cloudflare R2 behind the same templateId switch.
+Host Screen tab = same room socket, big-stage rendering. Templates: 8 original SVG artworks
+with 20 rotating prompts (Phase 1); the same templateIds can later ship as WebP on R2.
 ```
 
 ## Run locally
@@ -73,6 +73,22 @@ Open http://127.0.0.1:8787 (or http://localhost:5173 in Vite mode):
 
 Same-origin production deploy (Cloudflare account login ke baad): `npm run build && npm run worker:deploy` — ek hi Worker origin frontend bhi serve karta hai.
 
+### PWA
+
+Production build installable PWA hai: `public/manifest.webmanifest`, crown icons (192/512) aur service worker (`public/sw.js`, app-shell cache — `/api/` traffic hamesha live network se). Chrome me install prompt / phone browser me "Add to Home Screen" aayega.
+
+### Android (Capacitor)
+
+```sh
+npm run cap:sync   # build + web assets android project me sync
+npm run cap:open   # Android Studio me kholo
+# ya CLI se (Android SDK installed ho to):
+# cd android && gradlew assembleDebug
+# APK: android/app/build/outputs/apk/debug/app-debug.apk (sideload)
+```
+
+Native build ko deployed Worker se baat karni hai — `.env.local` me `VITE_API_BASE=https://memeking.<account>.workers.dev` set karke `cap:sync` chalao (see `.env.example`). Is dev machine par Android SDK installed nahi hai, isliye APK yahan compile nahi hua — SDK/Android Studio install karke upar wali command se debug APK banega. Project scaffold, config (`capacitor.config.ts`, appId `com.memeking.app`) aur `cap sync` verified hain.
+
 ## Game flow
 
 - **Lobby:** room code copy, QR scan, WhatsApp share; mode (Classic/Dictator), rounds (3/5/8/10), caption time (15/30/45s) aur strict mode host set karta hai. 2-8 players.
@@ -91,7 +107,7 @@ npm run build       # tsc + vite production build
 npm run test:ws     # headless multiplayer protocol test (worker:dev chal raha ho)
 ```
 
-`test:ws` (`scripts/ws-test.mjs`) ek 1-round room bana ke 3 phone clients + 1 host-screen client connect karta hai aur pura round assert karta hai: profane caption server reject karega, reveal anonymous rahega, winner/score sahi hoga, final standings sahi honge.
+`test:ws` (`scripts/ws-test.mjs`) ek 1-round room bana ke 3 phone clients + 1 host-screen client connect karta hai aur pura round assert karta hai: profane caption server reject karega, reactions sirf allow-listed emoji broadcast honge (sender ko apna nahi milega), reveal anonymous rahega, winner/score sahi hoga, final standings sahi honge. Dusra scenario Dictator mode verify karta hai: sirf rotating judge vote kar sakta hai, judge ki pick jeetti hai.
 
 Browser verification bhi ki gayi hai: Chrome DevTools se **3 tabs ek saath** (1 host screen + 2 phones) chala ke lobby → caption → reveal → vote → podium screenshots liye gaye hain (`screenshots/`). Phase 0 prototype bhi screenshots se verify hua tha.
 
@@ -105,10 +121,14 @@ worker/
 src/
   App.tsx         landing, lobby, phone flow (caption/reveal/vote/podium), host screen
   api.ts          HTTP create/join + reconnecting room WebSocket hook (per-tab session)
-  templates.tsx   original SVG meme artwork (exam/hostel/cricket/family) + crown logo
+  templates.tsx   original SVG meme artwork (8 scenes: exam/hostel/cricket/family/library/canteen/bus/stadium)
   prompts.ts      20-prompt deck (shared by client + Worker)
   types.ts        shared client/server room contract
+  sound.ts        synthesized WebAudio SFX (pop/whoosh/flip/fanfare) + mute pref
   styles.css      sticker design system styles (tokens mirrored from DESIGN.md)
+public/           PWA manifest, icons (svg/192/512), service worker
+android/          generated Capacitor Android project (com.memeking.app)
+capacitor.config.ts  appId/appName/webDir for the native shell
 prototype/        Phase 0 clickable HTML prototype (no backend)
 screenshots/      verified browser screenshots (host lobby, phone caption)
 DESIGN.md         design tokens + rationale (single source of truth for look & feel)
@@ -122,5 +142,8 @@ Open `prototype/index.html` in a browser (no build step). The top demo bar jumps
 ## Status
 
 - **Phase 0 — done:** `DESIGN.md` + clickable prototype, approved.
-- **Phase 1 — done locally:** React frontend + Workers/Durable Objects MVP (rooms, realtime phases, host screen, winner share image), typecheck/build pass, `test:ws` full-round pass, 3-tab browser test passed with screenshots. Not deployed yet — needs Cloudflare account login (`npm run worker:deploy`).
-- **Later:** deploy, Capacitor Android wrap (APK sideload first), 20 WebP templates on R2, server-side reactions, Daily Meme DLE, bots practice mode.
+- **Phase 1 — done locally:** React frontend + Workers/Durable Objects MVP (rooms, realtime phases, Classic + Dictator, host screen, server reactions, real QR join, winner share image), funky phase animations + synthesized sound effects, typecheck/build pass, `test:ws` full-round + dictator + reactions pass, 3-tab browser test passed with screenshots.
+- **PWA — done:** manifest, icons, service worker (production build installable).
+- **Android — scaffold done:** Capacitor config + generated `android/` project, `cap sync`/`doctor` pass. APK compile pending Android SDK install on the dev machine (see Run locally).
+- **Deploy — pending account:** `npm run worker:deploy` needs a Cloudflare login (browser OAuth, no secrets in chat/repo).
+- **Later:** Android SDK se APK build + sideload, templates ko WebP export karke R2 par, Daily Meme DLE, bots practice mode.
