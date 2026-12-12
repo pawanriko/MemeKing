@@ -52,6 +52,9 @@ interface CreateBody {
   revealSeconds?: number;
 }
 
+/** Room DO needs no bindings of its own; state lives in DO storage. */
+interface RoomEnv {}
+
 const HOSTSCREEN_ID = "hostscreen";
 const MAX_PLAYERS = 8;
 
@@ -81,7 +84,7 @@ export class Room extends DurableObject {
   private state: InternalState | null = null;
   private queue: Promise<void> = Promise.resolve();
 
-  constructor(ctx: DurableObjectState, env: Env) {
+  constructor(ctx: DurableObjectState, env: RoomEnv) {
     super(ctx, env);
     ctx.blockConcurrencyWhile(async () => {
       this.state = (await ctx.storage.get<InternalState>("room")) ?? null;
