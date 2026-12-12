@@ -110,9 +110,7 @@
       if (c) c.textContent = caps[i].text;
     };
     set("#pod1Name", "#pod1Cap", w); set("#pod2Name", "#pod2Cap", second); set("#pod3Name", "#pod3Cap", third);
-    set("#hPod1Name", "#hPod1Cap", w); set("#hPod2Name", "#pod2Cap", second); set("#hPod3Name", "#pod3Cap", third);
-    // host podium caps have no dedicated caption ids for 2nd/3rd in markup: patch by DOM order text
-    const hw = $("#hPod1Cap"); if (hw) hw.textContent = caps[w].text;
+    set("#hPod1Name", "#hPod1Cap", w); set("#hPod2Name", "#hPod2Cap", second); set("#hPod3Name", "#hPod3Cap", third);
     $("#winnerCaption").textContent = caps[w].text;
     $("#waWinner").href = "https://wa.me/?text=" + encodeURIComponent(`Maine MemeKing round jeeta! Caption: ${caps[w].text}`);
   }
