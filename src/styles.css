@@ -493,3 +493,18 @@ svg.tmpl{aspect-ratio:4/3}
   .phase-enter,.host-panel.active{animation:none!important}
   .confetti-piece{display:none!important}
 }
+
+/* reactions overlay + real QR images */
+.reaction-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:6}
+.reaction-float{
+  position:absolute;bottom:16px;font-size:34px;line-height:1;opacity:0;
+  animation:reactFloat 2.2s ease-out both;will-change:transform,opacity;
+}
+@keyframes reactFloat{
+  0%{opacity:0;transform:translateY(8px) scale(.6) rotate(-8deg)}
+  15%{opacity:1;transform:translateY(-30px) scale(1.15) rotate(4deg)}
+  100%{opacity:0;transform:translateY(-270px) scale(1) rotate(18deg)}
+}
+.qr-box img{width:92px;height:92px;background:#fff;border:3px solid var(--ink);border-radius:12px}
+.host-qr img{width:min(220px,60vw);height:auto;background:#fff;border:3px solid var(--ink);border-radius:16px}
+@media (prefers-reduced-motion:reduce){.reaction-float{display:none!important}}
