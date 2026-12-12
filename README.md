@@ -50,6 +50,10 @@ Frontend aur backend alag origins par hain: Vercel static Vite build serve karta
 
 ## How it fits together
 
+<p align="center">
+  <img src=".github/images/architecture.svg" alt="Animated architecture diagram: phones and host screen talk to the Cloudflare Worker, which routes to one Room Durable Object per room code; packets flow both ways and the timer badge pulses on the Durable Object" width="100%" />
+</p>
+
 ```
 Phones / browser tabs (React + Vite)
   |  HTTP: create/join room     WebSocket: actions + live snapshots
@@ -105,6 +109,14 @@ npm run cap:open   # Android Studio me kholo
 Native build ko deployed Worker se baat karni hai — `.env.local` me `VITE_API_BASE=https://memeking.<account>.workers.dev` set karke `cap:sync` chalao (see `.env.example`). Is dev machine par Android SDK installed nahi hai, isliye APK yahan compile nahi hua — SDK/Android Studio install karke upar wali command se debug APK banega. Project scaffold, config (`capacitor.config.ts`, appId `com.memeking.app`) aur `cap sync` verified hain.
 
 ## Game flow
+
+<p align="center">
+  <img src=".github/images/workflow.svg" alt="Animated workflow: create room, share code or QR, caption in 45 seconds, flip reveal, vote, podium — packets travel along the flow" width="100%" />
+</p>
+
+<p align="center">
+  <img src=".github/images/demo.svg" alt="Animated phone demo cycling through lobby, caption, vote and podium screens with synced explanations" width="720" />
+</p>
 
 - **Lobby:** room code copy, QR scan, WhatsApp share; mode (Classic/Dictator), rounds (3/5/8/10), caption time (15/30/45s) aur strict mode host set karta hai. 2-8 players.
 - **Caption:** meme prompt + starter chips; har player ek caption (max 90 chars), timer khatam hone se pehle update bhi kar sakta hai. Sab submit karte hi phase aage badhta hai, warna server timer pe reveal.
