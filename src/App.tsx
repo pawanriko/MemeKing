@@ -390,6 +390,7 @@ function RoomApp({ session, onLeave }: { session: StoredSession; onLeave: () => 
     const prev = prevPhaseRef.current;
     const first = prev === null;
     prevPhaseRef.current = phase;
+    window.scrollTo({ top: 0, behavior: "smooth" });
     if (first) { playSound("join"); return; }
     if (phase === "caption") playSound("roundStart");
     else if (phase === "reveal") {
