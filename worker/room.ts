@@ -184,6 +184,7 @@ export class Room extends DurableObject {
         ? (s.captions.find((c) => c.playerId === viewerId)?.text ?? null)
         : null,
       submittedCount: s.captions.length,
+      submittedBy: s.captions.map((c) => c.playerId),
       voteCount,
       eligibleVoters,
       phaseEndsAt: s.phaseEndsAt,
