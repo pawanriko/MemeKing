@@ -10,6 +10,8 @@ dist/
 .dev.vars
 .dev.vars.*
 
+*.tsbuildinfo
+
 # os / editor
 .DS_Store
 Thumbs.db
