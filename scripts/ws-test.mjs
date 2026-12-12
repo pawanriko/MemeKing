@@ -129,6 +129,42 @@ async function main() {
     hostC.send({ type: "nextRound" });
     for (const c of clients) await c.waitFor((s) => s.state?.phase === "ended", "ended after final round");
     assert(aarav.state.standings?.[0]?.name === "Priya", "final standings winner is Priya");
+
+    // ---- Dictator mode: only the rotating judge may vote ----
+    const dHost = await post("/api/rooms", {
+      name: "JudgeJoe", mode: "dictator", roundsTotal: 1,
+      captionSeconds: 5, voteSeconds: 10, revealSeconds: 3,
+    });
+    const diya = await post(`/api/rooms/${dHost.code}/join`, { name: "Diya" });
+    const dev = await post(`/api/rooms/${dHost.code}/join`, { name: "Dev" });
+    const dScreen = await post(`/api/rooms/${dHost.code}/host`, {});
+    const d1 = new Client(dHost.code, dHost.playerId, "JudgeJoe(phone)");
+    const d2 = new Client(dHost.code, diya.playerId, "Diya(phone)");
+    const d3 = new Client(dHost.code, dev.playerId, "Dev(phone)");
+    const ds = new Client(dHost.code, dScreen.playerId, "HostScreen(dictator)");
+    const dClients = [d1, d2, d3, ds];
+    try {
+      await Promise.all(dClients.map((c) => c.connect()));
+      for (const c of dClients) await c.waitFor((s) => s.state?.phase === "lobby" && s.state.mode === "dictator", "dictator lobby");
+      d1.send({ type: "startGame" });
+      for (const c of dClients) await c.waitFor((s) => s.state?.phase === "caption", "dictator caption");
+      assert(d1.state.judgeId === dHost.playerId, "round 1 judge is the first player (rotating)");
+      d1.send({ type: "submitCaption", text: "Judge sahab, ye caption best hai" });
+      d2.send({ type: "submitCaption", text: "Mera wala zyada funny hai pakka" });
+      d3.send({ type: "submitCaption", text: "Hostel warden ko caption dikhao" });
+      for (const c of dClients) await c.waitFor((s) => s.state?.phase === "reveal", "dictator reveal");
+      ds.send({ type: "skipReveal" });
+      for (const c of dClients) await c.waitFor((s) => s.state?.phase === "vote", "dictator vote");
+      d2.send({ type: "vote", targetPlayerId: dHost.playerId });
+      await d2.waitFor((s) => s.errors.length > 0, "non-judge vote error");
+      assert(d2.errors.some((m) => /judge/.test(m)), "server rejected non-judge vote in dictator mode");
+      d1.send({ type: "vote", targetPlayerId: diya.playerId });
+      for (const c of dClients) await c.waitFor((s) => s.state?.phase === "podium", "dictator podium");
+      assert(ds.state.results?.[0]?.name === "Diya", "dictator judge pick wins the round");
+      console.log("  ok - dictator mode verified (judge-only vote, judge pick wins)");
+    } finally {
+      dClients.forEach((c) => c.close());
+    }
     console.log("\nALL WS TESTS PASSED");
   } finally {
     clients.forEach((c) => c.close());
