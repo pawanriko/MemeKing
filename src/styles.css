@@ -523,3 +523,10 @@ button.pill{min-height:44px}
   .topbar{flex-wrap:wrap}
   .topbar .pill.pink{display:none}
 }
+/* UX audit round 2: disabled text must stay readable, switch >=44px tall */
+.vote-card:disabled{color:var(--ink)}
+.vote-card:disabled .cap{color:#3D3D3D}
+.btn-yellow:disabled{opacity:1;color:#6F6650}
+.switch{width:68px;height:44px}
+.switch span{width:32px;height:32px;top:4px;left:5px}
+.switch.on span{left:27px}
