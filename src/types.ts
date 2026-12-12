@@ -71,6 +71,7 @@ export type ClientAction =
   | { type: "vote"; targetPlayerId: string }
   | { type: "nextRound" }
   | { type: "playAgain" }
+  | { type: "reaction"; emoji: string }
   | { type: "setMode"; mode: GameMode }
   | { type: "updateSettings"; settings: Partial<RoomSettings> }
   | { type: "skipReveal" };
@@ -96,4 +97,5 @@ export interface JoinRoomResponse {
 
 export type ServerMessage =
   | { type: "state"; state: RoomSnapshot }
-  | { type: "error"; message: string };
+  | { type: "error"; message: string }
+  | { type: "reaction"; emoji: string; fromName: string };
