@@ -14,6 +14,10 @@ import type {
 
 const SESSION_PREFIX = "memeking:session:";
 
+// Web build: same origin ("" ). Capacitor native build: set VITE_API_BASE
+// to the deployed Worker origin, e.g. https://memeking.<account>.workers.dev
+const API_BASE: string = (import.meta.env.VITE_API_BASE as string | undefined) ?? "";
+
 export interface StoredSession extends JoinRoomResponse {}
 
 export function loadSession(code?: string): StoredSession | null {
@@ -52,7 +56,7 @@ export function clearSession(code?: string): void {
 }
 
 async function postJson<T>(path: string, body: unknown): Promise<T> {
-  const res = await fetch(path, {
+  const res = await fetch(`${API_BASE}${path}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
@@ -99,8 +103,10 @@ export function useRoomSocket(
     let retry: ReturnType<typeof setTimeout> | null = null;
 
     const connect = () => {
-      const proto = location.protocol === "https:" ? "wss:" : "ws:";
-      const url = `${proto}//${location.host}/api/rooms/${session.code}/ws?playerId=${encodeURIComponent(session.playerId)}`;
+      const base = API_BASE ? new URL(API_BASE) : null;
+      const proto = base ? (base.protocol === "https:" ? "wss:" : "ws:") : location.protocol === "https:" ? "wss:" : "ws:";
+      const host = base ? base.host : location.host;
+      const url = `${proto}//${host}/api/rooms/${session.code}/ws?playerId=${encodeURIComponent(session.playerId)}`;
       setStatus("connecting");
       const ws = new WebSocket(url);
       wsRef.current = ws;
