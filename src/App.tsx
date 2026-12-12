@@ -9,6 +9,7 @@ import {
   useRoomSocket,
   type StoredSession,
 } from "./api";
+import { playSound, useSoundEnabled } from "./sound";
 import { CrownLogo, TemplateArt } from "./templates";
 import type {
   ClientAction,
@@ -85,6 +86,39 @@ function FakeQR({ seedText }: { seedText: string }) {
   );
 }
 
+function SoundToggle() {
+  const [on, setOn] = useSoundEnabled();
+  return (
+    <button type="button" className="pill sound-toggle" data-no-pop="1" aria-pressed={on} onClick={() => setOn(!on)}>
+      {on ? "🔊 Sound ON" : "🔇 Sound OFF"}
+    </button>
+  );
+}
+
+function Confetti({ count = 26 }: { count?: number }) {
+  const pieces = useMemo(
+    () =>
+      Array.from({ length: count }, (_, i) => ({
+        left: 4 + ((i * 37) % 92),
+        bg: ["#FFD60A", "#FF4D8D", "#6D28D9", "#FFFFFF"][i % 4],
+        dl: `${(i % 10) * 0.09}s`,
+        dur: `${1.1 + ((i * 13) % 10) / 10}s`,
+      })),
+    [count],
+  );
+  return (
+    <>
+      {pieces.map((p, i) => (
+        <span
+          key={i}
+          className="confetti-piece"
+          style={{ left: `${p.left}%`, background: p.bg, "--dl": p.dl, "--dur": p.dur } as React.CSSProperties}
+        />
+      ))}
+    </>
+  );
+}
+
 function downloadWinnerImage(state: RoomSnapshot): void {
   const winner = (state.results ?? state.standings ?? [])[0];
   if (!winner) return;
@@ -137,6 +171,16 @@ export default function App() {
     urlRoom ? loadSession(urlRoom) : loadSession(),
   );
   const autoTried = useRef(false);
+
+  // Funky pop on every button/tab interaction (phase sounds layer on top).
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const t = e.target as HTMLElement | null;
+      if (t?.closest?.("button, a.btn") && !t.closest("[data-no-pop]")) playSound("pop");
+    };
+    document.addEventListener("click", handler);
+    return () => document.removeEventListener("click", handler);
+  }, []);
 
   // Deep-link flows: /?host=1&room=CODE (host screen), /?room=CODE&name=X (QR join)
   useEffect(() => {
@@ -193,6 +237,7 @@ function Landing({ onSession, initialName, initialRoom }: { onSession: (s: Store
       <header className="topbar">
         <div className="brand"><CrownLogo width={40} /> MemeKing</div>
         <span className="pill pink">caption battle with friends</span>
+        <SoundToggle />
       </header>
       <main className="app-main">
         {error && <div className="error-banner" role="alert">{error}</div>}
@@ -304,7 +349,7 @@ function RoomApp({ session, onLeave }: { session: StoredSession; onLeave: () => 
     if (toastTimer.current) clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToastMsg(""), 2800);
   }, []);
-  const { state, status, send } = useRoomSocket(session, showToast);
+  const { state, status, send } = useRoomSocket(session, (m) => { playSound("error"); showToast(m); });
   const now = useNow(Boolean(state?.phaseEndsAt));
 
   const [draft, setDraft] = useState("");
@@ -314,6 +359,34 @@ function RoomApp({ session, onLeave }: { session: StoredSession; onLeave: () => 
   useEffect(() => {
     setDraft(""); setEditing(true); setSelected(null);
   }, [state?.phase, state?.round, state?.code]);
+
+  // Funky sound per phase switch (all tabs: lobby -> caption -> reveal -> vote -> podium).
+  const prevPhaseRef = useRef<string | null>(null);
+  useEffect(() => {
+    const phase = state?.phase;
+    if (!phase || prevPhaseRef.current === phase) return;
+    const first = prevPhaseRef.current === null;
+    prevPhaseRef.current = phase;
+    if (first) { playSound("join"); return; }
+    if (phase === "caption") playSound("roundStart");
+    else if (phase === "reveal") playSound("flip");
+    else if (phase === "vote") playSound("voteStart");
+    else if (phase === "podium") playSound("fanfare");
+    else if (phase === "ended") playSound("fanfareBig");
+    else playSound("whoosh");
+  }, [state?.phase]);
+
+  // Countdown ticks in the last 3 seconds of caption/vote phases.
+  const lastTickRef = useRef(-1);
+  useEffect(() => {
+    if (!state?.phaseEndsAt || (state.phase !== "caption" && state.phase !== "vote")) return;
+    const sec = Math.ceil(Math.max(0, state.phaseEndsAt - now) / 1000);
+    if (sec > 3) { lastTickRef.current = -1; return; }
+    if (sec > 0 && sec <= 3 && lastTickRef.current !== sec) {
+      lastTickRef.current = sec;
+      playSound("tick");
+    }
+  }, [now, state?.phaseEndsAt, state?.phase]);
 
   if (!state) {
     return (
@@ -341,9 +414,11 @@ function RoomApp({ session, onLeave }: { session: StoredSession; onLeave: () => 
             <div className="phone-notch" />
             <div className="game-top">
               <span className={`pill conn-pill${status !== "open" ? " off" : ""}`}>{status === "open" ? "LIVE" : "reconnect…"}</span>
+              <SoundToggle />
               <button className="code-link" style={{ marginLeft: "auto" }} onClick={leftRoom}>Leave room</button>
             </div>
 
+            <div key={`${state.phase}:${state.round}`} className="phase-enter">
             {state.phase === "lobby" && (
               <LobbyBody state={state} send={send} isControl={isControl} showToast={showToast} />
             )}
@@ -385,7 +460,7 @@ function RoomApp({ session, onLeave }: { session: StoredSession; onLeave: () => 
                     />
                     <div className="input-meta"><span>{state.settings.strict ? "Strict mode ON (server check bhi hoga)" : ""}</span><span>{draft.length}/90</span></div>
                     <button className="btn btn-yellow btn-block btn-lg" data-testid="submit-caption-btn" disabled={!draft.trim()}
-                      onClick={() => { send({ type: "submitCaption", text: draft }); setEditing(false); }}>
+                      onClick={() => { playSound("submit"); send({ type: "submitCaption", text: draft }); setEditing(false); }}>
                       {state.myCaption ? "Caption update karo" : "Submit caption"}
                     </button>
                   </>
@@ -473,6 +548,7 @@ function RoomApp({ session, onLeave }: { session: StoredSession; onLeave: () => 
                 )}
               </>
             )}
+            </div>
           </div>
         </main>
       )}
@@ -580,6 +656,7 @@ function PodiumBody({ state, isControl, send, showToast }: {
   );
   return (
     <>
+      <Confetti />
       <span className="pill pink">Winner</span>
       <h2 className="phone-title">Round ka MemeKing 👑</h2>
       <div className="podium animate-in">
@@ -640,6 +717,7 @@ function HostScreen({ state, now, send, onLeave }: {
           <div className="host-meta">
             <span className="pill yellow">{state.mode === "dictator" ? "Dictator" : "Classic Vote"}</span>
             <span className="pill">{state.players.length}/8 players</span>
+            <SoundToggle />
             <button className="code-link" onClick={onLeave}>Leave</button>
           </div>
         </div>
@@ -720,6 +798,7 @@ function HostScreen({ state, now, send, onLeave }: {
 
         {(state.phase === "podium" || state.phase === "ended") && first && (
           <div className="host-panel active">
+            <Confetti count={34} />
             <div className="podium host-podium animate-in">
               {second && (
                 <div className="pod pod-2"><span className="pod-name">{second.name}</span><span className="pod-cap meme-text-sm">“{second.text}”</span><span className="pod-step s2">2</span></div>
