@@ -55,6 +55,7 @@ export interface RoomSnapshot {
   captions: PublicCaption[];
   myCaption: string | null;
   submittedCount: number;
+  submittedBy: string[]; // playerIds who submitted (names only, no caption text)
   voteCount: number;
   eligibleVoters: number;
   phaseEndsAt: number | null; // epoch ms, server-set
