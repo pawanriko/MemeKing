@@ -14,11 +14,14 @@
     "test:ws": "node scripts/ws-test.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
     "qrcode": "^1.5.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
     "@cloudflare/workers-types": "^4.20250101.0",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.3",
