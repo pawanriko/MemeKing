@@ -257,7 +257,7 @@ function Landing({ onSession, initialName, initialRoom }: { onSession: (s: Store
             <h1>Caption battle<br />with <span className="hl">friends.</span></h1>
             <p className="lede">Ek meme. 45 seconds. Sab apna caption likho, sab vote karo — aur sabse funny ko do <strong>MemeKing ka taaj</strong>. Live multiplayer abhi: room banao, doston ko code/QR bhejo.</p>
             <form
-              className="cta-row"
+              className="cta-row join-form"
               onSubmit={(e) => { e.preventDefault(); if (joinCode.trim().length >= 4) void run(() => joinRoom(joinCode, yourName())); else setError("Sahi room code daalo (4+ characters)"); }}
             >
               <button type="button" className="btn btn-yellow btn-lg" onClick={() => document.getElementById("createCard")?.scrollIntoView({ behavior: "smooth" })}>Create a room →</button>
@@ -345,7 +345,7 @@ function Landing({ onSession, initialName, initialRoom }: { onSession: (s: Store
           </div>
         </div>
       </main>
-      <footer className="foot">MemeKing · Phase 1 live prototype — server (Durable Object) timer/votes ka boss hai. Design: DESIGN.md</footer>
+      <footer className="foot">MemeKing · live multiplayer — server (Durable Object) timer/votes ka boss hai. Design: DESIGN.md</footer>
     </>
   );
 }
@@ -361,6 +361,7 @@ function RoomApp({ session, onLeave }: { session: StoredSession; onLeave: () => 
     toastTimer.current = setTimeout(() => setToastMsg(""), 2800);
   }, []);
   const [floats, setFloats] = useState<ReactionFloat[]>([]);
+  const [armLeave, setArmLeave] = useState(false);
   const addFloat = useCallback((emoji: string) => {
     const id = Date.now() + Math.random();
     setFloats((f) => [...f.slice(-14), { id, emoji, left: 12 + Math.random() * 68 }]);
@@ -390,7 +391,12 @@ function RoomApp({ session, onLeave }: { session: StoredSession; onLeave: () => 
     prevPhaseRef.current = phase;
     if (first) { playSound("join"); return; }
     if (phase === "caption") playSound("roundStart");
-    else if (phase === "reveal") playSound("flip");
+    else if (phase === "reveal") {
+      playSound("flip");
+      if (prev === "caption" && state && !state.myCaption) {
+        showToast("Time up! Caption miss ho gaya — agla round pakka likhna");
+      }
+    }
     else if (phase === "vote") playSound("voteStart");
     else if (phase === "podium") playSound("fanfare");
     else if (phase === "ended") playSound("fanfareBig");
@@ -424,12 +430,20 @@ function RoomApp({ session, onLeave }: { session: StoredSession; onLeave: () => 
   const leftMs = state.phaseEndsAt ? Math.max(0, state.phaseEndsAt - now) : 0;
   const judge = state.judgeId ? state.players.find((p) => p.id === state.judgeId) : undefined;
   const sendReaction = (emoji: string) => { addFloat(emoji); send({ type: "reaction", emoji }); };
-  const leftRoom = () => { if (window.confirm("Room chhod dein?")) onLeave(); };
+  const leftRoom = () => {
+    if (!armLeave) {
+      setArmLeave(true);
+      showToast("Room chhodna hai? Leave dobara tap karo");
+      window.setTimeout(() => setArmLeave(false), 3000);
+      return;
+    }
+    onLeave();
+  };
 
   return (
     <>
       {state.you?.role === "hostscreen" ? (
-        <HostScreen state={state} now={now} send={send} onLeave={leftRoom} floats={floats} />
+        <HostScreen state={state} now={now} send={send} onLeave={leftRoom} floats={floats} leaveArmed={armLeave} />
       ) : (
         <main className="app-main">
           <div className={`phone-frame${state.phase === "lobby" ? " wide" : ""}`}>
@@ -437,7 +451,7 @@ function RoomApp({ session, onLeave }: { session: StoredSession; onLeave: () => 
             <div className="game-top">
               <span className={`pill conn-pill${status !== "open" ? " off" : ""}`}>{status === "open" ? "LIVE" : "reconnect…"}</span>
               <SoundToggle />
-              <button className="code-link" style={{ marginLeft: "auto" }} onClick={leftRoom}>Leave room</button>
+              <button type="button" className={`code-link leave-link${armLeave ? " armed" : ""}`} style={{ marginLeft: "auto" }} onClick={leftRoom}>{armLeave ? "Pakka leave karo?" : "Leave room"}</button>
             </div>
             <ReactionLayer floats={floats} />
             {(state.phase === "caption" || state.phase === "reveal" || state.phase === "vote") && (
@@ -722,12 +736,13 @@ function PodiumBody({ state, isControl, send, showToast }: {
 
 /* ---------------- Host Screen (TV stage) ---------------- */
 
-function HostScreen({ state, now, send, onLeave, floats }: {
+function HostScreen({ state, now, send, onLeave, floats, leaveArmed }: {
   state: RoomSnapshot;
   now: number;
   send: (a: { type: "startGame" | "nextRound" | "skipReveal" | "playAgain" }) => void;
   onLeave: () => void;
   floats: ReactionFloat[];
+  leaveArmed: boolean;
 }) {
   const totalMs = phaseTotalMs(state);
   const leftMs = state.phaseEndsAt ? Math.max(0, state.phaseEndsAt - now) : 0;
@@ -746,7 +761,7 @@ function HostScreen({ state, now, send, onLeave, floats }: {
             <span className="pill yellow">{state.mode === "dictator" ? "Dictator" : "Classic Vote"}</span>
             <span className="pill">{state.players.length}/8 players</span>
             <SoundToggle />
-            <button className="code-link" onClick={onLeave}>Leave</button>
+            <button type="button" className={`code-link leave-link${leaveArmed ? " armed" : ""}`} onClick={onLeave}>{leaveArmed ? "Pakka leave?" : "Leave"}</button>
           </div>
         </div>
 
