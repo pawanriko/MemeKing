@@ -337,6 +337,7 @@ function Landing({ onSession, initialName, initialRoom }: { onSession: (s: Store
           <div className="tmpl-row">
             {([
               ["exam", "Exam hall"], ["hostel", "Hostel night"], ["cricket", "Last-ball chase"], ["family", "Family WhatsApp"],
+              ["library", "Library nap"], ["canteen", "Mess food"], ["bus", "College bus"], ["stadium", "Trophy night"],
             ] as const).map(([id, label]) => (
               <figure key={id}><div className="tmpl-art"><TemplateArt templateId={id} /></div><figcaption>{label}</figcaption></figure>
             ))}
