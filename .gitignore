@@ -1,0 +1,16 @@
+# deps / build (installs live on E:, never commit them)
+node_modules/
+dist/
+.wrangler/
+
+# env / secrets — never log, never commit
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+
+# os / editor
+.DS_Store
+Thumbs.db
+*.log
