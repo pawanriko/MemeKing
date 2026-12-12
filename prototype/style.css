@@ -387,3 +387,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
   .host-timer{font-size:48px}
   .host-meme .meme-text{font-size:26px}
 }
+
+/* screenshot bugfix: flip cards were inline spans (collapsed), svg thumbs need
+   explicit aspect, harden small screens against horizontal overflow */
+body{overflow-x:clip}
+.phone-frame{width:100%}
+.join-actions,.room-code,.demo-nav{min-width:0}
+svg.tmpl{aspect-ratio:4/3}
+.flip-card{display:block;height:238px}
+.flip-inner{display:block;width:100%;height:100%}
+.flip-face{width:100%;height:100%}
+.flip-front svg.tmpl{width:170px!important;height:128px;flex:none}
+.vote-card svg.tmpl{height:65px}
+.host-card svg.tmpl{aspect-ratio:4/3}
