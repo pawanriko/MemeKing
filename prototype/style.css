@@ -309,6 +309,72 @@ svg.tmpl{width:100%;height:auto;display:block}
 }
 .toast.show{transform:translate(-50%,0)}
 
+/* ---------- smoothness polish (springy, staggered, rAF-friendly) ---------- */
+*{-webkit-tap-highlight-color:transparent}
+.screen.active{animation:fadeUp .38s cubic-bezier(.22,.9,.3,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px) scale(.996)}to{opacity:1;transform:none}}
+button,a,input,textarea{transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s,background-color .18s,color .18s,border-color .18s}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+.btn{will-change:transform}
+.chips button:hover{transform:translateY(-2px)}
+.chips button:active{transform:scale(.94)}
+.mode-opt:hover,.player:hover{transform:translateY(-1px)}
+.seg button:hover{transform:translateY(-1px)}
+.switch{transition:background-color .22s}
+.switch span{transition:left .22s cubic-bezier(.34,1.56,.64,1)}
+.player.pop-in{animation:popIn .35s cubic-bezier(.34,1.56,.64,1) both}
+.player-grid .player{animation:cardIn .4s cubic-bezier(.22,.9,.3,1) both}
+.player-grid .player:nth-child(2){animation-delay:.05s}
+.player-grid .player:nth-child(3){animation-delay:.1s}
+.player-grid .player:nth-child(4){animation-delay:.15s}
+.player-grid .player:nth-child(5){animation-delay:.2s}
+@keyframes popIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.timer-fill{transition:none;will-change:width}
+#captionInput{transition:box-shadow .2s,outline-color .2s}
+.meme-card{transition:transform .25s cubic-bezier(.34,1.4,.64,1)}
+.meme-card:hover{transform:translateY(-2px) rotate(-.3deg)}
+.landing-phone{animation:floaty 5s ease-in-out infinite alternate}
+@keyframes floaty{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+.tmpl-row figure{transition:transform .25s cubic-bezier(.34,1.4,.64,1)}
+.tmpl-row figure:hover{transform:translateY(-4px) rotate(-.6deg)}
+.demo-nav button:hover{transform:translateY(-1px)}
+.host-controls button:hover{transform:translateY(-2px)}
+.host-panel.active{animation:fadeUp .38s cubic-bezier(.22,.9,.3,1) both}
+.host-card{animation:cardIn .45s cubic-bezier(.22,.9,.3,1) both}
+.host-card:nth-child(2){animation-delay:.07s}
+.host-card:nth-child(3){animation-delay:.14s}
+.host-card:nth-child(4){animation-delay:.21s}
+.host-card:nth-child(5){animation-delay:.28s}
+.vote-card{animation:cardIn .4s cubic-bezier(.22,.9,.3,1) both}
+.vote-list .vote-card:nth-child(2){animation-delay:.06s}
+.vote-list .vote-card:nth-child(3){animation-delay:.12s}
+.vote-list .vote-card:nth-child(4){animation-delay:.18s}
+.vote-list .vote-card:nth-child(5){animation-delay:.24s}
+.vote-card:hover{transform:translateY(-2px)}
+.vote-card:active{transform:scale(.98)}
+.flip-card{transition:transform .25s cubic-bezier(.34,1.4,.64,1);animation:cardIn .4s cubic-bezier(.22,.9,.3,1) both}
+.flip-card:hover{transform:translateY(-2px)}
+.flip-inner{transition:transform .55s cubic-bezier(.34,1.25,.5,1)}
+.reactions button{position:relative}
+.float-emoji{
+  position:absolute;left:50%;top:-8px;font-size:22px;line-height:1;pointer-events:none;
+  transform:translateX(-50%);animation:floatUp .9s ease-out forwards;z-index:2;
+}
+@keyframes floatUp{to{transform:translate(-50%,-48px) scale(1.35) rotate(10deg);opacity:0}}
+.done-card,.winner-card{animation:popIn .38s cubic-bezier(.34,1.56,.64,1) both}
+.podium.animate-in .pod{animation:podRise .5s cubic-bezier(.22,1.2,.36,1) both}
+.podium.animate-in .pod-3{animation-delay:.05s}
+.podium.animate-in .pod-2{animation-delay:.2s}
+.podium.animate-in .pod-1{animation-delay:.35s}
+@keyframes podRise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.pod-crown{display:inline-block;animation:crownBob 1.5s ease-in-out infinite alternate}
+@keyframes crownBob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-5px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){
+  .landing-phone,.pod-crown,.player-grid .player,.flip-card,.vote-card,.host-card,
+  .podium.animate-in .pod,.done-card,.winner-card{animation:none!important}
+}
+
 @media (max-width:900px){
   .landing-grid{grid-template-columns:1fr}
   .landing-phone{max-width:430px;margin:0 auto}
