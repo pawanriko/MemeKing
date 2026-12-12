@@ -14,6 +14,14 @@
   <a href="#run-locally">Run locally</a> · <a href="#game-flow">Game flow</a> · <a href="#tests">Tests</a> · <a href="#prototype-phase-0">Prototype</a> · <a href="DESIGN.md">DESIGN.md</a>
 </p>
 
+<p align="center">
+  <img src=".github/images/animated-header.svg" alt="MemeKing animated banner — bouncing crown, floating meme cards and sparkles" width="100%" />
+</p>
+
+<p align="center">
+  <img src=".github/images/typing.svg" alt="Rotating taglines: 45 seconds one meme zero chill — sab caption likho sab vote karo — crown the funniest caption" width="620" />
+</p>
+
 <img src="screenshots/host-lobby.png" alt="MemeKing host screen lobby — room code KT3B45, QR to join, Aarav and Priya waiting on phones" width="100%" />
 
 <table>
