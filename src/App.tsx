@@ -440,6 +440,9 @@ function RoomApp({ session, onLeave }: { session: StoredSession; onLeave: () => 
               <button className="code-link" style={{ marginLeft: "auto" }} onClick={leftRoom}>Leave room</button>
             </div>
             <ReactionLayer floats={floats} />
+            {(state.phase === "caption" || state.phase === "reveal" || state.phase === "vote") && (
+              <ReactionsRow onReact={sendReaction} />
+            )}
 
             <div key={`${state.phase}:${state.round}`} className="phase-enter">
             {state.phase === "lobby" && (
@@ -570,9 +573,6 @@ function RoomApp({ session, onLeave }: { session: StoredSession; onLeave: () => 
                   <p className="hint center">Host “Play again” dabayega — scores reset honge.</p>
                 )}
               </>
-            )}
-            {(state.phase === "caption" || state.phase === "reveal" || state.phase === "vote") && (
-              <ReactionsRow onReact={sendReaction} />
             )}
             </div>
           </div>
