@@ -22,7 +22,7 @@ function makeCode(): string {
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", "x-content-type-options": "nosniff" },
   });
 }
 
@@ -38,6 +38,8 @@ function withCors(res: Response): Response {
   headers.set("access-control-allow-methods", "GET, POST, OPTIONS");
   headers.set("access-control-allow-headers", "content-type");
   headers.set("access-control-max-age", "86400");
+  headers.set("x-content-type-options", "nosniff");
+  headers.set("referrer-policy", "strict-origin-when-cross-origin");
   return new Response(res.body, { status: res.status, headers });
 }
 
